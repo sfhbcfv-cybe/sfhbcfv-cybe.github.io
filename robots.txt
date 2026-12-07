@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://sfhbcfv-cybe.github.io/sitemap.xml
