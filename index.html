@@ -4348,5 +4348,44 @@ main{width:100%;padding-bottom:96px !important}
   .leagues,.teams,.countries,.kits{grid-template-columns:repeat(6,minmax(0,1fr)) !important}
 }
 </style>
+<script>
+(function(){
+var c=document.createElement('canvas'),x=c.getContext('2d'),W,H,btns=[],falls=[],flakes=[],bare=new WeakMap(),last=0,scan=0;
+var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SEL='button,[role="button"],input[type="submit"],.btn,a[class*="btn"],a[class*="button"],header nav a,.floating-telegram-question';
+c.setAttribute('aria-hidden','true');
+c.style.cssText='position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:99999';
+document.body.appendChild(c);
+function size(){var d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
+ flakes=[];if(!calm)for(var i=0,n=Math.min(90,W/10);i<n;i++)flakes.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:20+Math.random()*40,p:Math.random()*7});}
+addEventListener('resize',size);size();
+function visible(e){var r=e.getBoundingClientRect();
+ if(r.width<30||r.height<20||r.height>90||r.bottom<0||r.top>H)return false;
+ var t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!t&&e.contains(t);}
+function dot(a,b,r){x.beginPath();x.arc(a,b,r,0,7);x.fill();}
+function drop(ev){var e=ev.target.closest&&ev.target.closest(SEL);if(!e)return;
+ var now=performance.now();if(now<(bare.get(e)||0))return;
+ var r=e.getBoundingClientRect();bare.set(e,now+4000);
+ if(calm)return;
+ for(var a=r.left+8;a<r.right-8;a+=4)falls.push({x:a,y:r.top,r:2+Math.random()*2.5,vx:(Math.random()-.5)*60,vy:-30*Math.random(),life:1.3});}
+document.addEventListener('pointerover',drop,true);
+document.addEventListener('pointerdown',drop,true);
+function frame(t){var dt=Math.min((t-last)/1000,.05);last=t;
+ if(t-scan>250){scan=t;btns=[].filter.call(document.querySelectorAll(SEL),visible);}
+ x.clearRect(0,0,W,H);x.fillStyle='#fff';x.shadowColor='rgba(80,150,190,.7)';x.shadowBlur=3;
+ flakes.forEach(function(f){f.y+=f.v*dt;f.x+=Math.sin(t/900+f.p)*.3;if(f.y>H){f.y=-5;f.x=Math.random()*W;}x.globalAlpha=.75;dot(f.x,f.y,f.r);});
+ btns.forEach(function(e){
+  var left=(bare.get(e)||0)-t,g=left>1500?0:left>0?1-left/1500:1;if(!g)return;
+  var r=e.getBoundingClientRect(),m=Math.min(r.height/2,14),a=r.left+m*.6,w=r.width-m*1.2,y=r.top+1;
+  x.globalAlpha=g;x.beginPath();x.moveTo(a,y);
+  for(var i=0,n=Math.max(3,Math.round(w/14)),s=w/n;i<n;i++)x.quadraticCurveTo(a+s*(i+.5),y-(7+i*5%4)*g,a+s*(i+1),y-2*g);
+  x.lineTo(a+w,y+1);
+  for(i=n;i>0;i--)x.quadraticCurveTo(a+s*(i-.5),y+(3+i*7%5)*g,a+s*(i-1),y+1);
+  x.fill();});
+ falls=falls.filter(function(p){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;x.globalAlpha=Math.max(0,Math.min(1,p.life));dot(p.x,p.y,p.r);return p.life>0;});
+ requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+})();
+</script>
 </body>
 </html>
