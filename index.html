@@ -346,7 +346,8 @@ html body .side-drawer button>*,html body .side-drawer a>*{transition:translate 
     <div class="fx-splash-bar"><i></i></div>
   </div>
 </div>
-<div class="fx-bg" id="fxBg" aria-hidden="true"><div class="fx-orbs" id="fxOrbs"><i class="fx-orb o1"></i><i class="fx-orb o2"></i><i class="fx-orb o3"></i></div></div>
+<div class="fx-bg" id="fxBg" aria-hidden="true"><div class="fx-orbs" id="fxOrbs"><i class="fx-orb o1"></i><i class="fx-orb o2"></i><i class="fx-orb o3"></i></div>
+<canvas id="fxCanvas"></canvas></div>
 <div class="fx-progress" id="fxProgress" aria-hidden="true"></div>
 <div class="fx-cursor" id="fxCursor" aria-hidden="true"></div>
 
@@ -580,7 +581,7 @@ html body .side-drawer button>*,html body .side-drawer a>*{transition:translate 
 
     </div>
 
-    <div class="adsense-container" style="width:100%;max-width:100%;margin:18px auto 22px;overflow:hidden;text-align:center;">
+    <div class="adsense-container" style="width:100%;max-width:300px;margin:14px auto 16px;overflow:hidden;text-align:center;">
         <ins class="adsbygoogle"
              style="display:block"
              data-ad-format="fluid"
@@ -4430,7 +4431,7 @@ html.scroll-lock .fx-bg *{animation-play-state:paused !important}
 <script>
 (function(){
   var popup=document.getElementById('socialPopup'), root=document.documentElement;
-  function sync(){ root.classList.toggle('scroll-lock', popup.open || document.body.classList.contains('menu-open')); }
+  function sync(){ root.classList.toggle('scroll-lock', !!document.querySelector('dialog[open]') || document.body.classList.contains('menu-open')); }
   var watch=new MutationObserver(sync);
   watch.observe(popup,{attributes:true,attributeFilter:['open']});
   watch.observe(document.body,{attributes:true,attributeFilter:['class']});
@@ -4459,6 +4460,9 @@ html.scroll-lock .fx-bg *{animation-play-state:paused !important}
       serviceWorkerParam:{scope:base+'push/onesignal/'}
     });
     sdk=OneSignal; show();
+    if(Notification.permission==='default' && OneSignal.Notifications.isPushSupported()){
+      setTimeout(function(){ OneSignal.Notifications.requestPermission(); },5000);
+    }
     OneSignal.User.PushSubscription.addEventListener('change',show);
   });
   btn.addEventListener('click',async function(){
