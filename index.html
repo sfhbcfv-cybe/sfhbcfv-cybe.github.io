@@ -4562,6 +4562,7 @@ html body .mini-fixed-bar>.mini-home-trigger:not(.auth-btn){grid-column:5!import
     var was=user&&user.id;user=session&&session.user;
     document.querySelector('.auth-btn').classList.toggle('in',!!user);
     if(user&&user.id!==was)setTimeout(sync,0);
+    if(user&&user.id==='c71e38f3-808b-4c6d-b562-f735dbad3c1f'&&user.id!==was){var me=user.id;window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(function(o){o.login(me)})}
   });
 })();
 </script>
