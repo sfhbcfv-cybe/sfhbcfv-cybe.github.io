@@ -1,0 +1,19 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فحص الإشعارات</title></head>
+<body style="background:#090909;color:#fff;font:16px/2 sans-serif;padding:16px">
+<button id="b" style="width:100%;padding:14px;font:inherit">ابدأ الفحص والاشتراك</button><pre id="o" dir="ltr" style="white-space:pre-wrap;word-break:break-all"></pre>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer onerror="log('SDK blocked')"></script>
+<script>
+function log(t){document.getElementById('o').textContent+=t+'\n'}
+window.addEventListener('unhandledrejection',function(e){log('ERROR: '+(e.reason&&e.reason.message||e.reason))});
+var sdk;window.OneSignalDeferred=window.OneSignalDeferred||[];
+OneSignalDeferred.push(async function(o){try{await o.init({appId:'e6ccead2-be55-42ff-a81b-11177d40ab22',serviceWorkerPath:'push/onesignal/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/push/onesignal/'}});sdk=o;log('init OK')}catch(e){log('init ERROR: '+e.message)}});
+document.getElementById('b').onclick=async function(){
+ log('permission: '+(window.Notification&&Notification.permission));
+ try{var r=await fetch('push/onesignal/OneSignalSDKWorker.js',{cache:'no-store'});log('worker file: '+r.status)}catch(e){log('worker file ERROR')}
+ if(!sdk){log('SDK not ready');return}
+ try{await sdk.User.PushSubscription.optOut();await sdk.User.PushSubscription.optIn()}catch(e){log('optIn ERROR: '+e.message)}
+ setTimeout(async function(){var s=sdk.User.PushSubscription;log('optedIn: '+s.optedIn);log('id: '+s.id);log('token: '+(s.token?'YES':'NO'));
+  (await navigator.serviceWorker.getRegistrations()).forEach(function(g){var w=g.active||g.waiting||g.installing;log('SW '+g.scope+' '+(w&&w.state))});
+  try{var reg=await navigator.serviceWorker.getRegistration('/push/onesignal/');log('browser push: '+((await reg.pushManager.getSubscription())?'YES':'NO'))}catch(e){log('push ERROR: '+e.message)}},8000);
+};
+</script></body></html>
